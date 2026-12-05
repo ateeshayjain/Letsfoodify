@@ -4,12 +4,18 @@
  * Slug: foodify/how-it-works
  * Categories: foodify
  * Description: The brand's core proposition. Absent from the audited site entirely.
+ *
+ * The outer group's layout is "default", NOT "constrained": a constrained wide
+ * group holds its contents to the 760px reading width, so on the real site this
+ * section sat in a narrow centred column while the shelves below it ran the
+ * full 1200px — and the prototype, which does not emulate WordPress's layout
+ * classes, showed it wide (found 5 Dec 2026).
  */
 ?>
-<!-- wp:group {"tagName":"section","align":"wide","anchor":"how-it-works","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
+<!-- wp:group {"tagName":"section","align":"wide","anchor":"how-it-works","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"default"}} -->
 <section id="how-it-works" class="wp-block-group alignwide" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
-<!-- wp:heading {"textAlign":"center","fontSize":"2xl"} -->
-<h2 class="wp-block-heading has-text-align-center has-2-xl-font-size">Express in three steps</h2>
+<!-- wp:heading {"fontSize":"2xl"} -->
+<h2 class="wp-block-heading has-2-xl-font-size">Express in three steps</h2>
 <!-- /wp:heading -->
 <!-- wp:columns {"style":{"spacing":{"blockGap":{"top":"var:preset|spacing|40","left":"var:preset|spacing|40"}}}} -->
 <div class="wp-block-columns">

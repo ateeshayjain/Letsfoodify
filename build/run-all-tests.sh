@@ -56,8 +56,10 @@ run "wordpress-boot"  ./scripts/wp-boot-test.sh
 run "wordpress-render" ./scripts/wp-render-test.sh
 if [[ -x /opt/pw-browsers/chromium && -d /tmp/node_modules/playwright-core ]]; then
   run "browser-sweep" node tools/mobile-sweep.js
+  run "alignment-sweep" node tools/align-sweep.js
   run "preview-doors" node tests/preview-doors.js
 else
+  RAN=$((RAN+1)); FAILED=$((FAILED+1))
   RAN=$((RAN+1)); FAILED=$((FAILED+1))
   RAN=$((RAN+1)); FAILED=$((FAILED+1))
   printf "  ${R}FAIL${N} %-28s browser missing — the click-through gate DID NOT RUN\n" "preview-doors"

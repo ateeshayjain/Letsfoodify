@@ -2798,7 +2798,7 @@ MOCK_SCRIPT = r'''<script>
     // Controls the theme's own scripts answer (reviews, box builder, search, referral sharing).
     if (el.matches('.fd-rsum__chip, .fd-rsum__clear, [data-fd-photo], .fd-rv-dialog__close, .fd-box__minus, .fd-box__plus, ' +
                    '[data-fd-copy], [data-fd-share], .fd-search__toggle, .fd-search__go, .fd-deliver__go, ' +
-                   '[data-fd-add], [data-fd-inc], [data-fd-dec], [data-fd-dline-open], [data-fd-offer], [data-fd-cartqty-step]')) return;
+                   '[data-fd-add], [data-fd-inc], [data-fd-dec], [data-fd-dline-open], [data-fd-offer], [data-fd-cartqty-step], .fd-strip-nav__btn')) return;
     if (el.matches('a[href^="https://wa.me/"]')) { e.preventDefault(); say('On the site this opens WhatsApp with the message ready to send.'); return; }
     if (el.hasAttribute('data-note')) { e.preventDefault(); say(el.getAttribute('data-note')); return; }
     e.preventDefault();
@@ -3207,9 +3207,15 @@ main>.wp-block-group,main>section,main>div{margin:0}
 .wp-block-cover__background{position:absolute;inset:0;z-index:0}
 .wp-block-cover__background.has-background-dim-0{opacity:0}
 .wp-block-cover__inner-container{position:relative;width:100%}
+/* WordPress prints these two on every page; the theme's CSS reads them. They
+   were missing here, so a rule written with them did nothing in the prototype. */
+:root{--wp--style--global--content-size:__CONTENT__;--wp--style--global--wide-size:__WIDE__}
 .wp-block-cover__inner-container>*{max-width:__CONTENT__;margin-left:auto;margin-right:auto}
 .wp-block-cover__inner-container>.alignwide{max-width:__WIDE__}
-.wp-block-columns{display:flex;gap:var(--wp--preset--spacing--50);flex-wrap:wrap;align-items:flex-start}
+/* align-items:normal is WordPress core's own (columns/style.css): columns in a row
+   are one height. This said flex-start, so the prototype could not show — or
+   test — cards of unequal height the way the site renders them. */
+.wp-block-columns{display:flex;gap:var(--wp--preset--spacing--50);flex-wrap:wrap;align-items:normal}
 /* core columns/style.css: one row above 782px, whatever the bases add up to.
    Without this a 55% + 45% pair plus its gap wrapped, and the hero image sat
    under the title on every desktop render. */
@@ -3270,7 +3276,7 @@ FIXTURE_CSS = """
   background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--h) 22%,#fff) 0,transparent 42%),
              radial-gradient(circle at 50% 50%,var(--h) 0,color-mix(in srgb,var(--h) 70%,#2A1B08) 76%);
   box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--h) 28%,#FFFDF8)}
-.fx-time{position:absolute;bottom:2%;right:-2%;background:var(--wp--preset--color--char);
+.fx-time{display:none;position:absolute;bottom:2%;right:-2%;background:var(--wp--preset--color--char);
   color:var(--wp--preset--color--paper);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
 /* Card rhythm (design review, 26 Aug) moved into the THEME on 15 Sep — it was
    fixture CSS here, so the preview showed cards the site would never render.
@@ -3291,6 +3297,7 @@ FIXTURE_CSS = """
   padding:3px 8px;border-radius:3px;vertical-align:middle}
 .fx-add{width:100%;margin-top:var(--wp--preset--spacing--30)}
 .fx-add--lg{width:auto;flex:1;min-height:52px}
+.fx-atc .fx-add{margin-top:0}  /* beside the quantity box, not under it: no top margin */
 .fx-crumb{font-size:var(--wp--preset--font-size--base);color:var(--wp--preset--color--mute)}
 .fx-crumb a{color:inherit}
 /* The mock's own toast: what a click with no door SAYS instead of doing nothing. */
@@ -3761,6 +3768,7 @@ def main():
         php("echo foodify_box_script()"),
         php("echo foodify_public_offers_script()"),
         php("echo foodify_cart_lines_script()"),
+        php("echo foodify_strip_scroll_script()"),
         "(function(){var src=" + json.dumps(php("echo foodify_review_filter_script()")).replace("</", "<\\/") + ";"
         "[].forEach.call(document.querySelectorAll('[id^=s-p-]'),function(el){try{(new Function('document',src))({"
         "querySelector:function(q){return el.querySelector(q);},querySelectorAll:function(q){return el.querySelectorAll(q);},"

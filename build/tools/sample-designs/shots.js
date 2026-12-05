@@ -31,7 +31,6 @@ const OFFER_CSS = `
 .fd-offer-code__copy{min-height:var(--wp--custom--tap-target);padding:0 var(--wp--preset--spacing--40);border:1px solid var(--wp--preset--color--flame-ink);border-radius:var(--wp--custom--radius--control);background:var(--wp--preset--color--surface);color:var(--wp--preset--color--flame-ink);font:inherit;font-weight:600}
 .fd-offer-ticket__small{font-size:var(--wp--preset--font-size--base);color:var(--wp--preset--color--mute);margin:0}
 .fd-offer-section{padding-top:var(--wp--preset--spacing--70)}
-@media (min-width:782px){.fd-offer-how .wp-block-columns{align-items:stretch}}
 .fd-offer-how{padding-top:var(--wp--preset--spacing--70)}
 .fd-offer-terms{background:var(--wp--preset--color--kraft-pale);border-radius:var(--wp--custom--radius--card);padding:var(--wp--preset--spacing--60) var(--wp--preset--spacing--50)}
 .fd-offer-terms h2{margin:0 0 var(--wp--preset--spacing--40)}

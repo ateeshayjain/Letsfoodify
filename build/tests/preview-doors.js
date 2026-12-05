@@ -58,6 +58,20 @@ const path = require('path');
   // capture of the page was looked at (5 Dec 2026).
   const rawCode = await page.evaluate(() => [...document.querySelectorAll('[id^=s-]')].flatMap(s => (s.textContent.match(/\[\/?(?:foodify|woocommerce)_[a-z_]+[^\]]*\]/g) || []).map(t => s.id + ' ' + t)));
   check('no screen prints a raw shortcode', !rawCode.length, rawCode.slice(0, 5));
+  // Sideways shelves have back / forward buttons on a phone (client, 5 Dec 2026).
+  const strip = await (async () => {
+    const ph = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await ph.goto(page.url().split('#')[0]); await ph.evaluate(() => localStorage.clear()); await ph.reload(); await ph.waitForTimeout(500);
+    const navs = await ph.evaluate(() => [...document.querySelectorAll('#s-home .fd-row .fd-strip-nav')].filter(n => !n.hidden).length);
+    const list = await ph.$('#s-home .fd-row ul'); const before = await list.evaluate(l => l.scrollLeft);
+    await ph.click('#s-home .fd-row .fd-strip-nav button[data-dir="1"]');
+    for (let i = 0; i < 20 && (await list.evaluate(l => l.scrollLeft)) === before; i++) await ph.waitForTimeout(50);
+    const after = await list.evaluate(l => l.scrollLeft);
+    const toast = await ph.evaluate(() => /Not built into this prototype/.test(document.body.innerText));
+    await ph.close();
+    return { navs, moved: after > before, toast };
+  })();
+  check('on a phone every home shelf has back / forward buttons, and forward scrolls it', strip.navs === 4 && strip.moved && !strip.toast, strip);
   const pdps = await page.evaluate(() => window.fxScreens.filter(s => s.startsWith('p-')).length);
   check('there is a product page for every product (38 singles + 6 combos: the live site has 44)', pdps === 44, pdps);
 

@@ -98,6 +98,68 @@ function foodify_cart_suggest_args( array $query, array $in_cart ): array {
 	return $query;
 }
 
+/**
+ * Back / forward buttons for every sideways strip: the home page's shelves,
+ * the cart's "You might also like" and Buy again (client, 5 Dec 2026: "Where
+ * are the buttons to scroll it?"). A phone can swipe, but nothing said it
+ * could, and a laptop with a narrow window cannot swipe at all.
+ *
+ * The buttons are added by the script, only where the strip actually runs
+ * past its edge, and are hidden again when it does not (a laptop shows four
+ * cards and no strip). Each says which shelf it moves; the end it is at is
+ * disabled. No server state: safe on a cached page.
+ */
+function foodify_strip_scroll_script(): string {
+	return <<<'JS'
+(function () {
+  var SEL = '.fd-row ul.fd-products--row, .fd-again__list';
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ARROW = { '-1': 'M15 5l-7 7 7 7', '1': 'M9 5l7 7-7 7' };
+  function button(dir, shelf) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'fd-strip-nav__btn'; b.dataset.dir = dir;
+    b.setAttribute('aria-label', (dir === '1' ? 'Show more in ' : 'Back in ') + shelf);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ARROW[dir] + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return b;
+  }
+  function setup(list) {
+    if (list.fdNav) return;
+    var sec = list.closest('.fd-row, .fd-again'); if (!sec) return;
+    var h = sec.querySelector('h2'), shelf = h ? h.textContent.trim() : 'this shelf';
+    var nav = document.createElement('div');
+    nav.className = 'fd-strip-nav'; nav.hidden = true;
+    nav.appendChild(button('-1', shelf)); nav.appendChild(button('1', shelf));
+    var head = sec.querySelector('.fd-row__head');
+    if (head) head.insertBefore(nav, head.querySelector('.fd-row__all'));
+    else { var t = sec.querySelector('.fd-again__title'); if (!t) return; t.parentNode.insertBefore(nav, t.nextSibling); }
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      list.scrollBy({ left: Number(b.dataset.dir) * list.clientWidth * 0.9, behavior: still ? 'auto' : 'smooth' });
+    });
+    list.addEventListener('scroll', function () { update(list); }, { passive: true });
+    list.fdNav = nav;
+  }
+  function update(list) {
+    var nav = list.fdNav; if (!nav) return;
+    var over = list.scrollWidth > list.clientWidth + 1;
+    if (nav.hidden === over) nav.hidden = !over;      // only when it changes: the observer below watches it
+    if (!over) return;
+    var b = nav.querySelectorAll('button');
+    b[0].disabled = list.scrollLeft <= 1;
+    b[1].disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;
+  }
+  function scan() { [].forEach.call(document.querySelectorAll(SEL), function (l) { setup(l); update(l); }); }
+  var queued = 0;
+  function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; scan(); }); }
+  scan();
+  window.addEventListener('resize', later);
+  window.addEventListener('load', later);
+  // Strips that arrive later (Buy again, a re-rendered cart) or come into view.
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+})();
+JS;
+}
+
 /* -------------------------------------------------------------------------
  * WordPress from here down.
  * ---------------------------------------------------------------------- */
@@ -123,3 +185,10 @@ add_filter( 'query_loop_block_query_vars', static function ( array $query, $bloc
 	}
 	return '' === $row ? $query : foodify_home_row_merge( $query, foodify_home_row_query_args( $row ) );
 }, 20, 2 );
+
+/* The strips' back / forward buttons, where there are strips. */
+add_action( 'wp_footer', static function (): void {
+	if ( is_front_page() || ( function_exists( 'is_cart' ) && is_cart() ) ) {
+		echo '<script>' . foodify_strip_scroll_script() . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static script.
+	}
+}, 30 );

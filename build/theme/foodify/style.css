@@ -43,6 +43,12 @@ button, [role="button"], input[type="submit"], input[type="button"],
   align-items: center;
   justify-content: center;
 }
+/* Said through .wp-block-navigation on purpose: WordPress's own rule is
+   `.wp-block-navigation .wp-block-navigation-item__content { display: block }`,
+   two classes, and it beat the one-class rule that stood here — so on the real
+   site the menu's words still sat at the top of their box, 12px above the logo,
+   while the prototype (no WordPress CSS) showed them centred. (5 Dec 2026) */
+.wp-block-navigation .wp-block-navigation-item__content,
 .wp-block-navigation-item__content { display: inline-flex; align-items: center; }
 /* A bare <button> takes the browser's 13.3px system font unless told otherwise
    (UX review 8 Nov, ACCOUNT-1: Pause, Skip next, Copy link rendered in Arial).
@@ -3182,3 +3188,91 @@ form.track_order { max-width: 26rem; }
 form.track_order .form-row { display: block; float: none; width: auto; padding: 0; margin: 0 0 var(--wp--preset--spacing--40); }
 form.track_order .form-row > label { display: block; margin: 0 0 var(--wp--preset--spacing--10); font-weight: 600; }
 form.track_order .input-text { box-sizing: border-box; width: 100%; padding: 0 var(--wp--preset--spacing--30); }
+
+/* ==== Things in a row line up (client, 5 Dec 2026: "the basic alignment is
+   also not in place") ====================================================== */
+/* Cards side by side are one height. A column stretches to its row; the card
+   inside it did not, so three cards with different amounts of text ended at
+   three different heights (the three steps, the three ranges). The column
+   becomes a flex box and the card its one stretched item — a percentage height
+   would not resolve inside WordPress's wrapping columns. */
+.wp-block-columns > .wp-block-column:has(> .wp-block-group.has-border-color:only-child) { display: flex; }
+.wp-block-columns > .wp-block-column > .wp-block-group.has-border-color:only-child {
+  box-sizing: border-box; flex: 1 1 auto; min-width: 0;
+}
+/* The three ranges: "Shop Express →" sits at the foot of every card, on one
+   line across the row, however long the words above it run. The card keeps
+   room for it (its own padding plus the link's line). */
+.fd-lane { position: relative; padding-bottom: calc(var(--wp--preset--spacing--40) + var(--wp--custom--tap-target) + var(--wp--preset--spacing--30)) !important; }
+.fd-lane > .fd-more {
+  position: absolute; inset: auto var(--wp--preset--spacing--50) var(--wp--preset--spacing--40); margin: 0;
+}
+/* The last band on the home page ends before the footer begins, with its own
+   corners — it ran straight into the footer with no edge of its own. */
+main > .fd-reviews-section, .fd-reviews-section { border-radius: var(--wp--custom--radius--card); margin-bottom: var(--wp--preset--spacing--80); }
+/* A code field and its Apply button are one height. */
+.woocommerce-cart td.actions .coupon { align-items: stretch; }
+.woocommerce-cart td.actions .coupon input#coupon_code,
+.woocommerce-cart td.actions .coupon .button {
+  box-sizing: border-box; height: var(--wp--custom--tap-target); min-height: 0; padding-block: 0;
+}
+/* The hero's words start on the same left edge as every section under them.
+   Inside a full-width cover WordPress gives a wide block no width of its own,
+   so the headline began 24px left of "Bestsellers" on a laptop. */
+.wp-block-cover.alignfull > .wp-block-cover__inner-container > .alignwide {
+  max-width: var(--wp--style--global--wide-size); margin-inline: auto;
+}
+/* And on a phone, the same gutter as the page: WordPress pads a cover by 1em
+   of its own type size (14.2px here), two pixels inside everything below it. */
+.wp-block-cover.alignfull { padding-inline: var(--wp--preset--spacing--40); }
+/* A block gets a border only on the sides it declares. WordPress's
+   .has-border-color makes every side solid at the browser's default width, so
+   the header and the trust strip (bottom / top-and-bottom only) grew a 3px
+   frame down both sides on the real site that the prototype never drew. */
+.has-border-color { border-width: 0; }
+/* No shelf to show (a store with no products yet): no empty band where the
+   shelves would be. */
+.fd-rows:not(:has(.wp-block-post)) { display: none; }
+/* On a card, the − 1 + control is the SAME height as the Add button it
+   replaces. Its 2px border sat outside 44px buttons, so a card with something
+   in the cart carried a 48px control beside a neighbour's 44px one. */
+:is(.fd-products, .fd-again) .fd-cartctl__stepper { height: var(--wp--custom--tap-target); min-height: 0; }
+:is(.fd-products, .fd-again) .fd-cartctl__step { height: 100%; min-height: 0; }
+/* A sold-out card's "Notify me" is the height of every other card control. */
+.fd-products > .wp-block-post .wc-block-components-product-button .wp-block-button__link {
+  box-sizing: border-box; min-height: var(--wp--custom--tap-target); padding-block: 0;
+}
+
+/* ==== Back / forward on sideways strips (inc/home-rows.php, 5 Dec 2026) ==== */
+.fd-strip-nav { display: flex; gap: var(--wp--preset--spacing--20); flex: 0 0 auto; margin-left: auto; }
+.fd-strip-nav[hidden] { display: none; }
+.fd-row__head > .fd-strip-nav + .fd-row__all { margin-left: 0; }
+.fd-strip-nav__btn {
+  display: inline-grid; place-items: center; box-sizing: border-box; padding: 0;
+  width: var(--wp--custom--tap-target); height: var(--wp--custom--tap-target); min-height: 0;
+  border: 1px solid var(--wp--preset--color--line-strong); border-radius: var(--wp--custom--radius--pill);
+  background: var(--wp--preset--color--surface); color: var(--wp--preset--color--char); cursor: pointer;
+}
+.fd-strip-nav__btn svg { width: var(--wp--preset--spacing--50); height: var(--wp--preset--spacing--50); }
+.fd-strip-nav__btn:hover:not(:disabled) { border-color: var(--wp--preset--color--flame-ink); color: var(--wp--preset--color--flame-ink); }
+.fd-strip-nav__btn:focus-visible { outline: 2px solid var(--wp--preset--color--flame-ink); outline-offset: 2px; }
+.fd-strip-nav__btn:disabled { opacity: .4; cursor: default; }
+/* Buy again has no head row: its buttons sit level with its title, right. */
+.fd-again { position: relative; }
+.fd-again > .fd-strip-nav { position: absolute; right: 0; top: var(--wp--preset--spacing--70); }
+
+/* The veg mark sits on the CENTRE of the name's first line, and a name that
+   wraps lines up under itself, not under the mark (client, 5 Dec 2026:
+   "these are also not centrally aligned"). It was vertical-align: middle,
+   which sits on the lower-case midline, a pixel or two low of the capitals. */
+.fd-products .wp-block-post-title, .fd-again__name { display: flex; align-items: flex-start; }
+.fd-products .wp-block-post-title > .fd-veg, .fd-again__name > .fd-veg {
+  margin-top: calc((1.3em - var(--wp--preset--spacing--40)) / 2);
+}
+/* Buttons side by side are one height: a filled one and an outline one. On a
+   phone WordPress's outline style padded its button 3px shorter than the
+   filled one beside it (the home hero). Height is set, not left to padding. */
+.wp-block-buttons > .wp-block-button > .wp-block-button__link {
+  box-sizing: border-box; height: calc(var(--wp--custom--tap-target) + var(--wp--preset--spacing--10));
+  min-height: 0; padding-block: 0;
+}
