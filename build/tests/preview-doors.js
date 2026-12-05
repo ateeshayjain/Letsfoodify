@@ -53,6 +53,11 @@ const path = require('path');
     return [...new Set([...document.querySelectorAll('[data-s]')].map(e => e.dataset.s).filter(s => s && !ids.has(s)))];
   });
   check('every link points at a screen that exists', !orphans.length, orphans);
+  // A shortcode is replaced by what it renders. "[foodify_buy_again]" sat in
+  // plain sight under the home page's Buy again shelf until a full-length
+  // capture of the page was looked at (5 Dec 2026).
+  const rawCode = await page.evaluate(() => [...document.querySelectorAll('[id^=s-]')].flatMap(s => (s.textContent.match(/\[\/?(?:foodify|woocommerce)_[a-z_]+[^\]]*\]/g) || []).map(t => s.id + ' ' + t)));
+  check('no screen prints a raw shortcode', !rawCode.length, rawCode.slice(0, 5));
   const pdps = await page.evaluate(() => window.fxScreens.filter(s => s.startsWith('p-')).length);
   check('there is a product page for every product (38 singles + 6 combos: the live site has 44)', pdps === 44, pdps);
 

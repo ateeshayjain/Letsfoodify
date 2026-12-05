@@ -3170,6 +3170,11 @@ def render(markup, depth=0):
         if name == "shortcode":
             nxt = markup.find("<!-- /wp:shortcode -->", pos)
             out.append(shortcode(markup[pos:nxt].strip() if nxt > 0 else ""))
+            # The shortcode's own text is REPLACED by what it renders. Left in
+            # place it printed "[foodify_buy_again]" under the home page's Buy
+            # again shelf (seen on the sample-design boards, 5 Dec 2026).
+            if nxt > 0:
+                pos = nxt
             continue
         if selfclose:
             out.append(dynamic(name, a, ""))
