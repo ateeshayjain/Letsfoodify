@@ -3,12 +3,17 @@
 // composed here from the theme's existing parts; it is not in the theme yet.
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
-// Off for the long captures: the prototype's own chrome and notes, and the bars
-// that stay fixed to the screen (they would land mid-page in a full-length image).
-const HIDE = '.proto,.banner,.fd-viewcart,.fd-tabbar,.fd-sticky-atc,.fx-brief{display:none!important}'
+// Always off: the prototype's own chrome and notes. The hero waits for a
+// photograph; in a sample a bowl stands in for it, as on every card.
+// The View cart bar is off too: it belongs to a cart with items in it, and over
+// a first screen it covers the very thing the sample is showing.
+const CHROME = '.proto,.banner,.fx-brief,.fd-viewcart{display:none!important}'
   + '.fd-hero-image.fx-hero-art{background:none!important;padding:0!important;display:flex;justify-content:center}'
-  + '.fd-hero-image.fx-hero-art .fx-bowl{width:min(100%,22rem);aspect-ratio:1}';
-// The hero waits for a photograph. In a sample, a bowl stands in for it, as on every card.
+  + '.fd-hero-image.fx-hero-art .fx-bowl{width:min(62%,22rem);aspect-ratio:1}';
+// Off for the LONG captures only: the bars that stay fixed to the screen would
+// land mid-page in a full-length image. The phone SCREENS keep them, as a
+// person holding the phone sees them.
+const BARS = '.fd-tabbar,.fd-sticky-atc{display:none!important}';
 const heroArt = () => { const h = document.querySelector('#s-home .fd-hero-image'); if (h) { h.classList.add('fx-hero-art'); h.innerHTML = '<div class="fx-bowl" style="--h:#8E3B22"></div>'; } };
 
 const OFFER_CSS = `
@@ -39,7 +44,11 @@ const OFFER_CSS = `
 .fd-offer-close .wp-block-buttons{justify-content:center}
 @media (max-width:781px){
   .fd-offer-hero{padding:var(--wp--preset--spacing--70) var(--wp--preset--spacing--40) var(--wp--preset--spacing--60)}
-  .fd-offer-hero__in{grid-template-columns:minmax(0,1fr);gap:var(--wp--preset--spacing--50)}
+  .fd-offer-hero__in{grid-template-columns:minmax(0,1fr);gap:var(--wp--preset--spacing--40)}
+  /* On a phone the offer itself comes straight after the headline, inside the first screen. */
+  .fd-offer-hero__in>div:first-child{display:contents}
+  .fd-offer-hero__in .fd-offer-eyebrow,.fd-offer-hero__in h1,.fd-offer-hero__in .fd-offer-hero__lead{margin:0}
+  .fd-offer-eyebrow{order:1}.fd-offer-hero__in h1{order:2}.fd-offer-ticket{order:3}.fd-offer-hero__lead{order:4}.fd-offer-hero__in .wp-block-buttons{order:5}
   .fd-offer-section,.fd-offer-how{padding-top:var(--wp--preset--spacing--60)}
   .fd-offer-terms dl{grid-template-columns:minmax(0,1fr);gap:var(--wp--preset--spacing--10)}
   .fd-offer-terms dd{margin-bottom:var(--wp--preset--spacing--30)}
@@ -121,8 +130,14 @@ function buildOffer() {
   for (const [name, w, h, dsf] of sizes) {
     const pg = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: name === 'phone', hasTouch: name === 'phone' });
     const errs = []; pg.on('pageerror', e => errs.push(e.message));
-    const open = async () => { await pg.goto('file://' + require('path').resolve(__dirname, '../../preview/storefront.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500); await pg.addStyleTag({ content: HIDE }); };
-    const snap = async file => { await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300); const el = await pg.evaluateHandle(() => [...document.querySelectorAll('[id^=s-]')].find(e => !e.hidden && e.offsetHeight)); await el.asElement().screenshot({ path: `${OUT}/${file}-${name}.jpg`, type: 'jpeg', quality: 84 }); console.log(file, name, await pg.evaluate(() => document.documentElement.scrollHeight), 'sideways', await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)); };
+    const open = async () => { await pg.goto('file://' + require('path').resolve(__dirname, '../../preview/storefront.html')); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(500); await pg.addStyleTag({ content: CHROME }); };
+    // Phone only: three real screens (390×844), top of the page and two swipes
+    // down, bars and all — the proportions of an actual phone.
+    const screens = async file => {
+      if (name !== 'phone') return;
+      for (let i = 0; i < 3; i++) { await pg.evaluate(y => window.scrollTo(0, y), i * 700); await pg.waitForTimeout(350); await pg.screenshot({ path: `${OUT}/${file}-screen${i + 1}.jpg`, type: 'jpeg', quality: 86 }); }
+    };
+    const snap = async file => { await screens(file); await pg.addStyleTag({ content: BARS }); await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300); const el = await pg.evaluateHandle(() => [...document.querySelectorAll('[id^=s-]')].find(e => !e.hidden && e.offsetHeight)); await el.asElement().screenshot({ path: `${OUT}/${file}-${name}.jpg`, type: 'jpeg', quality: 84 }); console.log(file, name, await pg.evaluate(() => document.documentElement.scrollHeight), 'sideways', await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)); };
     await open(); await pg.evaluate(() => window.fxShow('home')); await pg.evaluate(heroArt); await snap('1-home');
     await open(); await pg.evaluate(() => window.fxShow('p-dal-makhni')); await snap('2-product');
     await open(); await pg.evaluate(() => window.fxShow('home'));

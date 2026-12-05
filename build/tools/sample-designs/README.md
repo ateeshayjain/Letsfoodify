@@ -14,9 +14,11 @@ Three designs asked for by the client's side, as images to pass around:
 
     python3 ../render-preview.py                 # the prototype they are taken from
     node shots.js  <out-dir>                     # six full-length captures
-    node board.js  <out-dir>                     # three boards (laptop + phone)
+    node board.js  <out-dir>                     # three boards: the laptop page + three phone screens
 
-Not shown in the long captures, because they stay fixed to the screen: the
+The phone is shown as three real screens (390×844: the top of the page and two
+swipes down), with the tab bar and the sticky Add to cart bar in place. Not
+shown in the LONG captures, because they stay fixed to the screen: the
 phone's bottom tab bar, the View cart bar and the product page's sticky Add to
 cart bar. Painted bowls stand in for photographs everywhere, the home hero
 included. Ratings and reviews in the captures are prototype fixtures.
